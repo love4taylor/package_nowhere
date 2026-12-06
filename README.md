@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NodePassProject/Nowhere/v3.6.0/assets/nowhere.png" width="420" alt="Nowhere Logo">
+  <img src="https://raw.githubusercontent.com/NodePassProject/Nowhere/v3.6.1/assets/nowhere.png" width="420" alt="Nowhere Logo">
 </p>
 
 # Nowhere for OpenWrt
@@ -10,11 +10,11 @@
 
 | 项目 | 说明 |
 |---|---|
-| 上游版本 | [v3.6.0（预发布）](https://github.com/NodePassProject/Nowhere/releases/tag/v3.6.0) |
-| 软件包版本 | `3.6.0`，发布修订 `1` |
+| 上游版本 | [v3.6.1](https://github.com/NodePassProject/Nowhere/releases/tag/v3.6.1) |
+| 软件包版本 | `3.6.1`，发布修订 `1` |
 | 适用系统 | OpenWrt 及满足相同包格式、目标 ABI 和运行库要求的兼容系统 |
 | 包格式 | 由目标 SDK 决定：APK（`apk`）或 IPK（`opkg`） |
-| 仓库协议 | [GPL-3.0-only](LICENSE)，与[上游声明](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/Cargo.toml)一致 |
+| 仓库协议 | [GPL-3.0-only](LICENSE)，与[上游声明](https://github.com/NodePassProject/Nowhere/blob/v3.6.1/Cargo.toml)一致 |
 
 安装时需匹配目标架构和运行库 ABI，不能仅凭 APK、IPK 扩展名判断兼容性。
 
@@ -46,8 +46,8 @@ APK 使用 OpenWrt 25.12.5 SDK 构建，IPK 使用 OpenWrt 24.10.7 SDK 构建；
 附件名包含 Nowhere 版本、软件包修订和目标架构，例如：
 
 ```text
-nowhere-3.6.0-r1-aarch64_cortex-a53.apk
-nowhere_3.6.0-r1_aarch64_cortex-a53.ipk
+nowhere-3.6.1-r1-aarch64_cortex-a53.apk
+nowhere_3.6.1-r1_aarch64_cortex-a53.ipk
 ```
 
 下载所需软件包和 `SHA256SUMS` 后，可在下载目录校验：
@@ -80,7 +80,7 @@ opkg install /tmp/nowhere_*.ipk
 nowhere --version
 ```
 
-版本输出应包含 `nowhere-v3.6.0`，架构信息随目标平台变化。已有软件包会升级，`/etc/config/nowhere` 被登记为保留配置文件。
+版本输出应包含 `nowhere-v3.6.1`，架构信息随目标平台变化。已有软件包会升级，`/etc/config/nowhere` 被登记为保留配置文件。
 
 > [!NOTE]
 > 默认 Portal、Vector 和 Egress 实例均未启用。配置中的 `REPLACE_WITH_GENERATED_KEY` 是占位符，启用前需要替换。
@@ -178,7 +178,7 @@ logread -e nowhere
 | `option group` | 空 | 留空使用服务默认组；也可指定现有组 |
 | `list env` | 示例为 `NOW_TRANSPORT_MEMORY_PROFILE=throughput` | 可重复添加 `NAME=VALUE` 环境变量 |
 
-修改后执行 `uci commit nowhere` 和 `/etc/init.d/nowhere restart`。URL、密钥及环境变量的完整约束见 [上游配置参考](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/configuration.md)。
+修改后执行 `uci commit nowhere` 和 `/etc/init.d/nowhere restart`。URL、密钥及环境变量的完整约束见 [上游配置参考](https://github.com/NodePassProject/Nowhere/blob/v3.6.1/docs/configuration.md)。
 
 ## 多个实例
 
@@ -211,7 +211,7 @@ config instance 'vector_b'
 ## 升级
 
 > [!IMPORTANT]
-> v3.6.0 更改了 NW3 的 UDP 请求和数据报格式。转发目标应用的 UDP 流量时，路径上的 Vector、Portal 和 Egress 需同步升级，无论节点间使用 TLS 还是 QUIC。只转发 TCP 流量时，两端的有效 Morph 设置一致即可逐端升级。详见 [UDP Socket 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/udp-socket.md)。
+> v3.6.0 更改了 NW3 的 UDP 请求和数据报格式。从 v3.5.x 或更早版本升级时，需同步升级 UDP 转发路径上的 Vector、Portal 和 Egress，无论节点间使用 TLS 还是 QUIC。只转发 TCP 流量时，两端的有效 Morph 设置一致即可逐端升级。详见 [UDP Socket 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.1/docs/udp-socket.md)。
 
 升级前备份配置：
 
@@ -229,6 +229,7 @@ nowhere status
 
 | 起始版本 | 迁移说明 |
 |---|---|
+| v3.6.0 | v3.6.1 修复直连 UDP 对同一域名和端口反复进行 DNS 查询的问题。可复用现有配置，直连出口升级 Portal，远程出口升级实际连接目标的 Egress。两端的 Morph 设置一致时，v3.6.0 与 v3.6.1 可互通 TCP 和 UDP |
 | v3.5.x | v3.6.0 将省略的 Morph 参数解析为 `grade=core&cipher=aes`。如需保留 v3.5.x 的默认设置，在服务 URL 和分享链接中显式指定 `grade=full&cipher=chacha` |
 | v3.4.x | 与旧节点混用时，新节点需使用 `grade=full`，并沿用对端的 Morph 开关和 cipher。Core Morph 要求两端均为 v3.5.0 或更新版本 |
 | v3.3.x | 现有共享密钥和证书配置继续有效。与旧节点混用时，新节点需沿用对端的 Morph 开关，启用 Morph 时设置 `grade=full&cipher=chacha`。使用 `cipher=aes` 要求两端均为 v3.4.0 或更新版本 |
@@ -250,7 +251,7 @@ list env 'NOW_MORPH_TCP_PRELUDE=full8'
 
 该选项只选择字节分布，不会恢复旧的未认证 Prelude。Morph 默认启用，连接双方需保持一致。显式关闭时在双方 URL 中设置 `morph=0`。
 
-v3.6.0 的 Morph 默认使用 Core Morph（`grade=core`）和 AES-128-CTR（`cipher=aes`）。启用 Morph 时，连接两端的 grade 和 cipher 需一致，分享链接和 `nowhere fingerprint` URL 也需使用目标 Portal 的设置。TLS 和 QUIC 继续负责认证与完整性保护。详见 [Grade 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/grade.md)和 [Cipher 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/cipher.md)。
+自 v3.6.0 起，Morph 默认使用 Core Morph（`grade=core`）和 AES-128-CTR（`cipher=aes`）。启用 Morph 时，连接两端的 grade 和 cipher 需一致，分享链接和 `nowhere fingerprint` URL 也需使用目标 Portal 的设置。TLS 和 QUIC 继续负责认证与完整性保护。详见 [Grade 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.1/docs/grade.md)和 [Cipher 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.1/docs/cipher.md)。
 
 ## 排错
 
@@ -269,7 +270,7 @@ v3.6.0 的 Morph 默认使用 Core Morph（`grade=core`）和 AES-128-CTR（`cip
 nowhere probe 'vector://KEY@relay.example/udp:2000?pin=PIN' 'example.com:443'
 ```
 
-`probe` 无需 `in=`，只验证连接建立，不发送目标应用数据。更多说明见 [运维指南](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/operations.md) 和 [协议文档](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/protocol.md)。
+`probe` 无需 `in=`，只验证连接建立，不发送目标应用数据。更多说明见 [运维指南](https://github.com/NodePassProject/Nowhere/blob/v3.6.1/docs/operations.md) 和 [协议文档](https://github.com/NodePassProject/Nowhere/blob/v3.6.1/docs/protocol.md)。
 
 ## 自行编译
 
