@@ -59,7 +59,16 @@ def metadata():
         actual = os.environ.get("GITHUB_REF_NAME")
         if actual != tag:
             raise ValueError(f"Tag {actual!r} does not match Makefile: expected {tag}")
-    outputs = {"version": package_version, "tag": tag, "matrix": json.dumps({"include": matrix()})}
+    recipe = Path("Makefile").read_text()
+    prerelease = re.findall(r"^PKG_UPSTREAM_PRERELEASE[ \t]*[:?+]?=[ \t]*(.*)$", recipe, re.MULTILINE)
+    if prerelease not in ([], ["0"], ["1"]):
+        raise ValueError("PKG_UPSTREAM_PRERELEASE must be omitted or set once to 0 or 1")
+    outputs = {
+        "version": package_version,
+        "tag": tag,
+        "prerelease": "true" if prerelease == ["1"] else "false",
+        "matrix": json.dumps({"include": matrix()}),
+    }
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
         for key, value in outputs.items():
             output.write(f"{key}={value}\n")

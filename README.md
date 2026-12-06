@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NodePassProject/Nowhere/v3.5.0/assets/nowhere.png" width="420" alt="Nowhere Logo">
+  <img src="https://raw.githubusercontent.com/NodePassProject/Nowhere/v3.6.0/assets/nowhere.png" width="420" alt="Nowhere Logo">
 </p>
 
 # Nowhere for OpenWrt
@@ -10,11 +10,11 @@
 
 | 项目 | 说明 |
 |---|---|
-| 上游版本 | [v3.5.0](https://github.com/NodePassProject/Nowhere/releases/tag/v3.5.0) |
-| 软件包版本 | `3.5.0`，发布修订 `1` |
+| 上游版本 | [v3.6.0（预发布）](https://github.com/NodePassProject/Nowhere/releases/tag/v3.6.0) |
+| 软件包版本 | `3.6.0`，发布修订 `1` |
 | 适用系统 | OpenWrt 及满足相同包格式、目标 ABI 和运行库要求的兼容系统 |
 | 包格式 | 由目标 SDK 决定：APK（`apk`）或 IPK（`opkg`） |
-| 仓库协议 | [GPL-3.0-only](LICENSE)，与[上游声明](https://github.com/NodePassProject/Nowhere/blob/v3.5.0/Cargo.toml)一致 |
+| 仓库协议 | [GPL-3.0-only](LICENSE)，与[上游声明](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/Cargo.toml)一致 |
 
 安装时需匹配目标架构和运行库 ABI，不能仅凭 APK、IPK 扩展名判断兼容性。
 
@@ -46,8 +46,8 @@ APK 使用 OpenWrt 25.12.5 SDK 构建，IPK 使用 OpenWrt 24.10.7 SDK 构建；
 附件名包含 Nowhere 版本、软件包修订和目标架构，例如：
 
 ```text
-nowhere-3.5.0-r1-aarch64_cortex-a53.apk
-nowhere_3.5.0-r1_aarch64_cortex-a53.ipk
+nowhere-3.6.0-r1-aarch64_cortex-a53.apk
+nowhere_3.6.0-r1_aarch64_cortex-a53.ipk
 ```
 
 下载所需软件包和 `SHA256SUMS` 后，可在下载目录校验：
@@ -80,7 +80,7 @@ opkg install /tmp/nowhere_*.ipk
 nowhere --version
 ```
 
-版本输出应包含 `nowhere-v3.5.0`，架构信息随目标平台变化。已有软件包会升级，`/etc/config/nowhere` 被登记为保留配置文件。
+版本输出应包含 `nowhere-v3.6.0`，架构信息随目标平台变化。已有软件包会升级，`/etc/config/nowhere` 被登记为保留配置文件。
 
 > [!NOTE]
 > 默认 Portal、Vector 和 Egress 实例均未启用。配置中的 `REPLACE_WITH_GENERATED_KEY` 是占位符，启用前需要替换。
@@ -100,10 +100,10 @@ nowhere generate-key
 Vector 和 Egress 默认验证系统 CA 与主机名。如果 Portal 使用默认生成的证书，可读取其 SHA-256 指纹：
 
 ```sh
-nowhere fingerprint 'nowhere://KEY@relay.example:2000?morph=1'
+nowhere fingerprint 'nowhere://KEY@relay.example:2000'
 ```
 
-将结果与可信渠道取得的 Portal 启动日志核对，再填入客户端的 `pin=` 参数。该命令通过 TCP/TLS 获取证书，因此 Portal 在此端口需要提供 TLS 监听。
+将结果与可信渠道取得的 Portal 启动日志核对，再填入客户端的 `pin=` 参数。该命令通过 TCP/TLS 获取证书，因此 Portal 在此端口需要提供 TLS 监听。分享链接的 Morph 设置需与 Portal 一致。
 
 ### 2. 启用所需角色
 
@@ -178,7 +178,7 @@ logread -e nowhere
 | `option group` | 空 | 留空使用服务默认组；也可指定现有组 |
 | `list env` | 示例为 `NOW_TRANSPORT_MEMORY_PROFILE=throughput` | 可重复添加 `NAME=VALUE` 环境变量 |
 
-修改后执行 `uci commit nowhere` 和 `/etc/init.d/nowhere restart`。URL、密钥及环境变量的完整约束见 [上游配置参考](https://github.com/NodePassProject/Nowhere/blob/v3.5.0/docs/configuration.md)。
+修改后执行 `uci commit nowhere` 和 `/etc/init.d/nowhere restart`。URL、密钥及环境变量的完整约束见 [上游配置参考](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/configuration.md)。
 
 ## 多个实例
 
@@ -210,6 +210,9 @@ config instance 'vector_b'
 
 ## 升级
 
+> [!IMPORTANT]
+> v3.6.0 更改了 NW3 的 UDP 请求和数据报格式。转发目标应用的 UDP 流量时，路径上的 Vector、Portal 和 Egress 需同步升级，无论节点间使用 TLS 还是 QUIC。只转发 TCP 流量时，两端的有效 Morph 设置一致即可逐端升级。详见 [UDP Socket 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/udp-socket.md)。
+
 升级前备份配置：
 
 ```sh
@@ -226,8 +229,9 @@ nowhere status
 
 | 起始版本 | 迁移说明 |
 |---|---|
-| v3.4.x | 保留默认 `grade=full`，并确保双方的 Morph 开关和 cipher 一致，即可逐端升级。启用 `grade=core` 前，两端均需升级至 v3.5.0 |
-| v3.3.x | URL、共享密钥和证书配置保持兼容，使用默认 ChaCha20-IETF 时可逐端升级。启用 Morph AES-128-CTR 前，两端均需升级至 v3.4.0 并设置 `cipher=aes` |
+| v3.5.x | v3.6.0 将省略的 Morph 参数解析为 `grade=core&cipher=aes`。如需保留 v3.5.x 的默认设置，在服务 URL 和分享链接中显式指定 `grade=full&cipher=chacha` |
+| v3.4.x | 与旧节点混用时，新节点需使用 `grade=full`，并沿用对端的 Morph 开关和 cipher。Core Morph 要求两端均为 v3.5.0 或更新版本 |
+| v3.3.x | 现有共享密钥和证书配置继续有效。与旧节点混用时，新节点需沿用对端的 Morph 开关，启用 Morph 时设置 `grade=full&cipher=chacha`。使用 `cipher=aes` 要求两端均为 v3.4.0 或更新版本 |
 | v3.1.x / v3.2.x | 现有 URL、共享密钥、证书及 QUIC Egress 配置继续有效。启用 TLS Egress 前，将 Portal 和 Egress 均升级至 v3.3.0 或更新版本；v3.2.0 起移除 `NOW_UDP_DATA_BUF_SIZE` |
 | v3.0.x | Morph TCP 已强制要求认证 Prelude，不再接受旧格式。先升级原生 Vector 至 v3.1.0 或更新版本，再升级 Portal；第三方客户端也需支持认证 Prelude |
 | v3.0.0 | URL、共享密钥和 telemetry 格式保持兼容。TCP Morph Prelude 默认从 `full8` 改为 `fade`；已有 `full8`、`low7` 设置仍有效 |
@@ -246,7 +250,7 @@ list env 'NOW_MORPH_TCP_PRELUDE=full8'
 
 该选项只选择字节分布，不会恢复旧的未认证 Prelude。Morph 默认启用，连接双方需保持一致。显式关闭时在双方 URL 中设置 `morph=0`。
 
-Morph 默认使用 `grade=full` 和 ChaCha20-IETF（`cipher=chacha`）。使用 Core Morph 时设置 `grade=core`，使用 AES-128-CTR 时设置 `cipher=aes`。连接两端、分享链接及 `nowhere fingerprint` URL 的 Morph 设置需一致。TLS 和 QUIC 继续负责认证与完整性保护。详见 [Grade 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.5.0/docs/grade.md)和 [Cipher 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.5.0/docs/cipher.md)。
+v3.6.0 的 Morph 默认使用 Core Morph（`grade=core`）和 AES-128-CTR（`cipher=aes`）。启用 Morph 时，连接两端的 grade 和 cipher 需一致，分享链接和 `nowhere fingerprint` URL 也需使用目标 Portal 的设置。TLS 和 QUIC 继续负责认证与完整性保护。详见 [Grade 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/grade.md)和 [Cipher 扩展](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/cipher.md)。
 
 ## 排错
 
@@ -265,7 +269,7 @@ Morph 默认使用 `grade=full` 和 ChaCha20-IETF（`cipher=chacha`）。使用 
 nowhere probe 'vector://KEY@relay.example/udp:2000?pin=PIN' 'example.com:443'
 ```
 
-`probe` 无需 `in=`，只验证连接建立，不发送目标应用数据。更多说明见 [运维指南](https://github.com/NodePassProject/Nowhere/blob/v3.5.0/docs/operations.md) 和 [协议文档](https://github.com/NodePassProject/Nowhere/blob/v3.5.0/docs/protocol.md)。
+`probe` 无需 `in=`，只验证连接建立，不发送目标应用数据。更多说明见 [运维指南](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/operations.md) 和 [协议文档](https://github.com/NodePassProject/Nowhere/blob/v3.6.0/docs/protocol.md)。
 
 ## 自行编译
 

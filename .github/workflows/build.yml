@@ -34,6 +34,7 @@ jobs:
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       tag: ${{ steps.metadata.outputs.tag }}
+      prerelease: ${{ steps.metadata.outputs.prerelease }}
       matrix: ${{ steps.metadata.outputs.matrix }}
       build: ${{ steps.release_check.outputs.build }}
     steps:
@@ -190,11 +191,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" dist/* --clobber
           else
+            release_flags=()
+            if [ "$PRERELEASE" = true ]; then
+              release_flags+=(--prerelease)
+            fi
             gh release create "$RELEASE_TAG" dist/* \
               --verify-tag --title "Nowhere $RELEASE_TAG" \
-              --notes-file release-notes.md
+              --notes-file release-notes.md "${release_flags[@]}"
           fi

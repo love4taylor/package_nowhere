@@ -56,6 +56,8 @@ make package/nowhere/compile -j8 V=s
 
 核对上游 release 和配置兼容性，用 `PKG_SOURCE_URL` 对应的源码压缩包计算 SHA-256。不要用 Git commit 的哈希代替压缩包校验值，也不要跳过哈希校验。Cargo 使用上游锁定的依赖。
 
+跟进上游预发布版时设置 `PKG_UPSTREAM_PRERELEASE:=1`，CI 会将 GitHub Release 标记为预发布。跟进正式版时移除该字段或设为 `0`。
+
 `ci.py` 要求 Makefile 中 `PKG_VERSION:=X.Y.Z` 和 `PKG_RELEASE:=N` 各出现一次，版本为三段数字，修订为正整数；保持这两个字段为直接赋值。
 
 ### Tag 约定
